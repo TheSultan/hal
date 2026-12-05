@@ -1,6 +1,32 @@
 # Hal: home voice assistant design proposal
 
-Status: draft for implementation planning. Updated: 5 December 2026.
+Status: original Home Assistant candidate, revised after the first design review. Updated: 5 December 2026.
+
+## Current status and superseded assumptions
+
+This document preserves the original candidate architecture and its review revisions. It is not the selected implementation plan. The [requirements in the README](../README.md) and [current design findings](design-findings.md) take precedence over conflicting assumptions below.
+
+Subsequent clarification changed the decision basis:
+
+- Evaluate the ready-made Google route before committing to Home Assistant or custom development. Provider switching is optional.
+- Cloud audio after activation and cloud reasoning are acceptable. Local transcription, a local LLM and offline operation are not MVP requirements. Final wake-word detection must remain local.
+- The MacBook can stay on for the trial. Close-range, button-activated speech and MacBook responses are acceptable. A VPS is an optional resource, not a selected deployment target.
+- Initial targets are Master Bedroom Google TV Streamer and Roam 2. The agreed control list in the README replaces the generic initial media scope below.
+- Predefined Spotify playlists and manual Netflix title selection are acceptable initially. Live-information answers and broader personal memory may wait.
+- The approved initial API ceiling is US$10 total, not the earlier US$10–20 allowance below. Prefer included subscription capabilities. The long-term planning envelope is US$300–500 upfront and US$20–30 monthly, subject to a useful result.
+- Proposed latency targets and offline tests below are candidate evaluation ideas, not newly confirmed user requirements. Apply checks to the selected path and phase. Do not require local-Whisper performance for a cloud-speech design.
+- No dedicated controller, voice satellite, multi-provider fallback or authenticated approval interface is required just to evaluate the ready-made route.
+
+The remainder is retained for a future Home Assistant or hybrid option. Rewrite it around the selected platform before using it as an independently buildable specification.
+
+## Decided and open
+
+- Home Assistant is the controller, with local speech and ordinary home commands as the starting design.
+- Cloud provider preference is OpenAI, then Claude, then Gemini, as requested by the user.
+- Start with a software trial and one room before buying equipment for the whole home.
+- Keep existing speakers for playback and use a separate voice satellite for listening.
+- Hardware, model selection, Music Assistant and automatic provider fallback remain open pending trials.
+- Reliability targets are provisional usability goals. Privacy and authorization failures block expansion.
 
 ## Goal and context
 
@@ -31,7 +57,7 @@ English is the initial interaction language. Urdu overheard in the room should p
 
 ## Intelligence and provider order
 
-The agreed order is **OpenAI → Anthropic Claude → Google Gemini**. All have native Home Assistant conversation integrations; Claude's integration does not uniquely justify promoting it above OpenAI. Compare providers on the same real questions, response latency, follow-up handling, spoken brevity and measured cost before revising the order.
+The agreed order is **OpenAI → Anthropic Claude → Google Gemini**, reflecting the user's explicit preference. It is not a measured ranking of quality, latency or cost. All have native Home Assistant conversation integrations, so integration availability alone does not distinguish the primary. Compare providers on the same real questions, response latency, follow-up handling, spoken brevity and measured cost before revising the order.
 
 Start by selecting agents manually. Automatic fallback is future configuration/development and must not be assumed to exist merely because integrations are installed.
 
@@ -63,11 +89,11 @@ Home Assistant sentence triggers can intercept initial requests but do not cover
 | MacBook Air | Initial software host and local-model experiment; sleep/travel prevent dependable permanent service |
 | UDM-SE | Network segmentation and WAN resilience; do not host Hal's application stack on the router |
 
-Sonos microphone status is not microphone audio. No supported microphone input path has been established for Hal on Roam 2. Treat the Google microphone boundary similarly. These are conservative supported-integration boundaries, not a claim to have audited every vendor interface. Roam Wi-Fi availability and battery/sleep behavior require testing.
+The Sonos integration reports whether the microphone is enabled. It does not provide a usable microphone audio stream to Hal. No supported microphone input path has been established for Hal on Roam 2. Treat the Google microphone boundary similarly. These are conservative supported-integration boundaries, not a claim to have audited every vendor interface. Roam Wi-Fi availability and battery/sleep behavior require testing.
 
 Cast receivers need discovery and access to the supplied media URLs. Samsung documents subnet/VLAN restrictions; exact model compatibility must be confirmed.
 
-Use consistent room commands while retaining native playback integrations. Start Spotify with exact playlists and destinations before arbitrary artist/track search. Evaluate Music Assistant as the library/playback coordinator: Home Assistant's Spotify documentation identifies it as a Sonos workaround. The documented native Spotify integration requires Premium and developer application credentials.
+Use consistent room commands while retaining native playback integrations. Start Spotify with exact playlists and destinations before arbitrary artist/track search. Evaluate Music Assistant as a candidate library/playback coordinator. Home Assistant's [Spotify documentation, under Unsupported devices](https://www.home-assistant.io/integrations/spotify/#unsupported-devices), identifies Music Assistant as a workaround for Spotify playback on Sonos. This supports a trial, not a final selection or a guarantee of cross-vendor synchronization. The documented native Spotify integration requires Premium and developer application credentials.
 
 Unified control is distinct from synchronized playback. Start with native Sonos and Google groups separately. Cross-vendor synchronization remains unproven. Test announcements, volume restoration and stream resumption. Prefer satellite replies while music continues. Retain native applications as fallback.
 
@@ -123,16 +149,16 @@ Budget allowances in USD, not verified Lahore quotations. Shipping, duties, exch
 | N100/N150-class mini PC, 16 GB RAM, SSD | $200–350 |
 | Power backup if needed | $80–200 |
 | Cables and power supplies | $20–50 |
-| Initial API trial | $10–20 |
+| One-time API trial allowance | $10–20 |
 
-One-room dedicated hardware allowance: $380–730, before unusually high import costs. Prefer a mini PC when local open-ended transcription is central. This does not guarantee fast large-model inference. Home Assistant Green remains an option if speech processing runs elsewhere. Do not buy GPU hardware before benchmarking on the existing Mac.
+One-room dedicated hardware allowance: $380–730, before unusually high import costs. Prefer a mini PC when local open-ended transcription is central. This does not guarantee fast large-model inference. Home Assistant Green remains an option if speech processing runs elsewhere. Do not buy GPU hardware before benchmarking on the existing Mac. Treat the N100/N150 specification as a candidate, not a validated performance commitment. A Mac benchmark establishes a baseline only. Obtain representative measurements for the intended mini PC and chosen Whisper model before purchase, or use a returnable trial unit and make final adoption conditional on its results.
 
-Start with a $10 monthly AI budget target and inspect actual usage. Alerts may not be hard caps; implement request limits if needed. Spotify is separate.
+After the trial, start with an ongoing $10 monthly AI budget target and inspect actual usage. The one-time trial allowance is separate from this recurring target. Alerts may not be hard caps; implement request limits if needed. Spotify is separate.
 
 ## Phased implementation
 
 1. Inventory exact models, Mac chip/RAM, Spotify eligibility, network configuration and backup power.
-2. Software trial on Mac: Home Assistant, Roam, one Cast device, TV and a question-answering agent through the phone.
+2. Software trial on Mac: Home Assistant, Roam, one Cast device, TV and a question-answering agent through the phone. Benchmark the chosen Whisper model, recording transcription accuracy and latency with the actual host, runtime and model settings.
 3. One-room satellite: local speech, supported wake word, local commands and OpenAI questions. Compare Claude and Gemini manually.
 4. Media trial: known playlists, room defaults, interruptions and recovery.
 5. Dedicated host: segmentation, backups, internet-loss and power-recovery tests.
@@ -142,7 +168,13 @@ The Mac phase establishes software feasibility, not far-field acoustics or alway
 
 ## Acceptance criteria
 
-Targets below are proposed, not measured results.
+The numerical targets below are provisional usability goals, not measured results, product benchmarks or statistically established reliability estimates. The initial 20–30 trial samples and eight-hour listening window are screening checks. Repeat evaluation across multiple sessions, normal room conditions and representative commands before declaring readiness.
+
+Use the first exploratory trial to calibrate usability targets against user tolerance, then record and freeze the targets and test protocol before the evaluation run. Do not lower a target after a failed evaluation merely to pass. Privacy and authorization failures remain blocking regardless of other scores.
+
+Measure each recognizer path separately. The three-second local-action goal applies to the selected local command path, initially Whisper, and is unverified on the proposed hardware. If Speech-to-Phrase is trialled, report its constrained-command results separately rather than using them to imply that open-ended Whisper requests meet the same target. [Home Assistant's local speech guide](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) documents hardware-dependent Whisper performance, but does not establish performance for this exact configuration.
+
+Time local actions from the actual end of the user's speech to an observable device result, including endpointing delay, remaining transcription, routing and device response. Wake detection occurs before this interval. Measure spoken confirmation separately, since speech generation need not delay the action. For questions and media requests, also start the clock at the end of speech. Record wake success, endpointing, transcription completion, routing, device result and first response audio separately to identify bottlenecks.
 
 | Area | Target |
 | --- | --- |
@@ -162,6 +194,24 @@ Targets below are proposed, not measured results.
 
 Record failures by wake detection, transcription, interpretation and device response. Do not replace hardware to fix an unrelated software failure.
 
+## Failure responses and progression gates
+
+Before each phase, record its hypothesis, relevant acceptance checks, test duration and next action for success or failure. On success, proceed to the next phase. On failure, diagnose and make a targeted change before repeating the affected evaluation. Do not expand the failing capability to more rooms.
+
+| Failure | Response and progression gate |
+| --- | --- |
+| Inventory or account prerequisite missing | Resolve the dependency or explicitly remove the affected feature from the trial before proceeding with it. |
+| Wake, false activation or noisy-room recognition | Inspect placement, room acoustics, wake settings and captured test results. Change one factor at a time. Keep the trial in one room until acceptable. |
+| Transcription or local-action latency | Separate endpointing, recognition, routing and device delays. Trial model/settings changes with accuracy checks. Consider a constrained command pipeline or different hardware only after identifying the bottleneck. Do not commit to the dedicated host while its performance is unverified. |
+| Question usefulness or follow-up quality | Compare provider/model configurations on the same question set. Check context handling and search capability. Narrow the supported scope or revise provider choice based on evidence before expansion. |
+| Media compatibility or restoration | Isolate the provider, receiver, discovery and playback path. Retain working native groups and apps. Drop or defer unsupported grouping/announcement behavior rather than making it a dependency. |
+| Offline operation or recovery | Identify hidden cloud dependencies, repair local routing or restore procedures, and repeat outage/restart tests before treating the system as dependable. |
+| Authorization, privacy or private-mode fallback | Disable the affected path immediately, correct the permission or data-flow boundary, and rerun the relevant checks before use or expansion. Do not relax these requirements to meet a schedule. |
+| Urdu-only background causes a reply or action | Diagnose transcription and activation/routing behavior. Keep the affected always-listening path disabled or use explicit activation until the requirement is met. |
+| Future provider fallback fails | Keep manual provider selection. Correct failure classification, context handling and retry boundaries before enabling automatic fallback. |
+
+If targeted changes still fail, record the evidence and choose a narrower feature set, different component or paused phase. Do not repeat an unchanged trial indefinitely or treat a partial pass as permission to expand.
+
 ## Assumptions and open questions
 
 Assume reliable Wi-Fi in the trial room, English interaction and optional paid cloud inference. Confirm exact device models/groups, room acoustics, Mac hardware, Spotify account region/developer access, installed UniFi version/VLANs, backup power and preferred cloud policy.
@@ -173,6 +223,7 @@ Current provider availability/terms in Pakistan, local prices, Music Assistant p
 Official Home Assistant documentation reviewed during the design discussion on 5 December 2026:
 
 - [Assist](https://www.home-assistant.io/voice_control/)
+- [Local speech setup and hardware considerations](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/)
 - [Voice Preview Edition](https://www.home-assistant.io/voice-pe/)
 - [OpenAI integration](https://www.home-assistant.io/integrations/openai_conversation/)
 - [Anthropic integration](https://www.home-assistant.io/integrations/anthropic/)
