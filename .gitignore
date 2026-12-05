@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+secrets.yaml
+*.key
+*.pem
+.storage/
+backups/
+recordings/
